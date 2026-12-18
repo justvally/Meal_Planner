@@ -1,4 +1,5 @@
 import '../model/ingredient.dart';
+import '../model/meal_plan.dart';
 import '../model/meal_type.dart';
 import '../model/recipe.dart';
 
@@ -8,7 +9,12 @@ class RecipeService {
 
   final List<Recipe> recipes;
 
-  RecipeService({List<Recipe>? recipes}) : recipes = recipes ?? [];
+  // Shared with MealPlanService so deleting a recipe also clears its meals.
+  final MealPlan mealPlan;
+
+  RecipeService({List<Recipe>? recipes, MealPlan? mealPlan})
+      : recipes = recipes ?? [],
+        mealPlan = mealPlan ?? MealPlan();
 
   Recipe addRecipe({
     required String name,
@@ -28,6 +34,50 @@ class RecipeService {
     );
     recipes.add(recipe);
     return recipe;
+  }
+
+  // Replaces the recipe's details. Starter recipes cannot be edited.
+  Recipe updateRecipe(
+    Recipe recipe, {
+    required String name,
+    required MealType mealType,
+    required int servings,
+    required Map<Ingredient, double> ingredients,
+    List<String>? steps,
+  }) {
+    _checkEditable(recipe);
+    _validate(name: name, servings: servings, ingredients: ingredients);
+
+    recipe
+      ..name = name.trim()
+      ..mealType = mealType
+      ..servings = servings
+      ..ingredients = Map.of(ingredients)
+      ..steps = List.of(steps ?? []);
+    return recipe;
+  }
+
+  // Deletes the recipe and every planned meal that uses it.
+  // Starter recipes cannot be deleted.
+  void deleteRecipe(Recipe recipe) {
+    _checkEditable(recipe);
+    mealPlan.meals.removeWhere((meal) => meal.recipe.id == recipe.id);
+    recipes.remove(recipe);
+  }
+
+  // Returns the recipes of one meal type, or all recipes when type is null.
+  List<Recipe> filterByMealType(MealType? type) {
+    if (type == null) return List.of(recipes);
+    return recipes.where((recipe) => recipe.mealType == type).toList();
+  }
+
+  void _checkEditable(Recipe recipe) {
+    if (!recipes.contains(recipe)) {
+      throw ArgumentError('This recipe does not exist.');
+    }
+    if (recipe.isStarter) {
+      throw ArgumentError('Starter recipes cannot be changed or deleted.');
+    }
   }
 
   void _validate({
