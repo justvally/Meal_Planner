@@ -1,3 +1,4 @@
+import '../model/ingredient.dart';
 import '../model/meal_plan.dart';
 import '../model/meal_type.dart';
 import '../model/planned_meal.dart';
@@ -39,5 +40,19 @@ class MealPlanService {
     );
     mealPlan.meals.add(meal);
     return meal;
+  }
+
+  void removeMeal(PlannedMeal meal) {
+    if (!mealPlan.meals.remove(meal)) {
+      throw ArgumentError('This meal is not in the meal plan.');
+    }
+  }
+
+  // Ingredient amounts for the meal, scaled from the recipe's servings
+  // to the planned servings (e.g. 300 g for 2 servings -> 450 g for 3).
+  Map<Ingredient, double> requiredIngredients(PlannedMeal meal) {
+    final factor = meal.servings / meal.recipe.servings;
+    return meal.recipe.ingredients
+        .map((ingredient, amount) => MapEntry(ingredient, amount * factor));
   }
 }
