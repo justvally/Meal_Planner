@@ -91,6 +91,9 @@ class RecipeService {
     if (ingredients.isEmpty) {
       throw ArgumentError('A recipe needs at least 1 ingredient.');
     }
+    if (ingredients.values.any((amount) => amount <= 0)) {
+      throw ArgumentError('Every ingredient amount must be more than 0.');
+    }
     if (servings < minServings || servings > maxServings) {
       throw ArgumentError(
           'Servings must be between $minServings and $maxServings.');
