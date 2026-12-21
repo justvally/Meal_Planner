@@ -74,6 +74,31 @@ void main() {
       expect(service.recipes, isEmpty);
     });
 
+    test('rejects an ingredient amount of 0 or less', () {
+      for (final amount in [0.0, -5.0]) {
+        expect(
+          () => service.addRecipe(
+            name: 'Fried rice',
+            mealType: MealType.dinner,
+            servings: 2,
+            ingredients: {rice: 300, egg: amount},
+          ),
+          throwsArgumentError,
+        );
+      }
+      expect(service.recipes, isEmpty);
+    });
+
+    test('accepts a small positive amount (boundary)', () {
+      final recipe = service.addRecipe(
+        name: 'Salted rice',
+        mealType: MealType.lunch,
+        servings: 1,
+        ingredients: {rice: 0.1},
+      );
+      expect(recipe.ingredients[rice], 0.1);
+    });
+
     test('accepts 1 and 20 servings (boundaries)', () {
       expect(addFriedRice(servings: 1).servings, 1);
       expect(addFriedRice(servings: 20).servings, 20);

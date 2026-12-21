@@ -5,6 +5,9 @@ import '../model/planned_meal.dart';
 import '../model/recipe.dart';
 
 class MealPlanService {
+  static const int minServings = 1;
+  static const int maxServings = 20;
+
   final MealPlan mealPlan;
 
   MealPlanService({MealPlan? mealPlan}) : mealPlan = mealPlan ?? MealPlan();
@@ -23,15 +26,13 @@ class MealPlanService {
     if (mealDate.isBefore(todayDate)) {
       throw ArgumentError('A meal cannot be planned for a day before today.');
     }
-    if (servings < 1) {
-      throw ArgumentError('Servings must be at least 1.');
+    if (servings < minServings || servings > maxServings) {
+      throw ArgumentError(
+          'Servings must be between $minServings and $maxServings.');
     }
 
-    final existing = mealPlan.mealAt(mealDate, slot);
-    if (existing != null) {
-      mealPlan.meals.remove(existing);
-    }
-
+    // A slot can hold several meals, so the new meal is added next to
+    // any meal already planned there.
     final meal = PlannedMeal(
       date: mealDate,
       slot: slot,
@@ -46,6 +47,21 @@ class MealPlanService {
     if (!mealPlan.meals.remove(meal)) {
       throw ArgumentError('This meal is not in the meal plan.');
     }
+  }
+
+  // The meals of the 7 days starting at weekStart, ordered by day, then
+  // slot (breakfast, lunch, dinner), then the order they were planned.
+  List<PlannedMeal> mealsForWeek(DateTime weekStart) {
+    final result = <PlannedMeal>[];
+    for (var i = 0; i < 7; i++) {
+      // Built from parts rather than adding a Duration, so a daylight
+      // saving change cannot shift the day.
+      final day = DateTime(weekStart.year, weekStart.month, weekStart.day + i);
+      for (final slot in MealType.values) {
+        result.addAll(mealPlan.mealsAt(day, slot));
+      }
+    }
+    return result;
   }
 
   // Ingredient amounts for the meal, scaled from the recipe's servings

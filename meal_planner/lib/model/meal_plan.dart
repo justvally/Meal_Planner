@@ -6,16 +6,16 @@ class MealPlan {
 
   MealPlan({List<PlannedMeal>? meals}) : meals = meals ?? [];
 
-  PlannedMeal? mealAt(DateTime date, MealType slot) {
-    for (final meal in meals) {
-      if (meal.slot == slot &&
-          meal.date.year == date.year &&
-          meal.date.month == date.month &&
-          meal.date.day == date.day) {
-        return meal;
-      }
-    }
-    return null;
+  // A slot can hold any number of meals; they are returned in the order
+  // they were planned.
+  List<PlannedMeal> mealsAt(DateTime date, MealType slot) {
+    return meals
+        .where((meal) =>
+            meal.slot == slot &&
+            meal.date.year == date.year &&
+            meal.date.month == date.month &&
+            meal.date.day == date.day)
+        .toList();
   }
 
   @override

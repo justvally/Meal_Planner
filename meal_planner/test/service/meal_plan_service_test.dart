@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meal_planner/model/ingredient.dart';
 import 'package:meal_planner/model/meal_type.dart';
+import 'package:meal_planner/model/planned_meal.dart';
 import 'package:meal_planner/model/recipe.dart';
 import 'package:meal_planner/model/unit.dart';
 import 'package:meal_planner/service/meal_plan_service.dart';
@@ -36,7 +37,7 @@ void main() {
       );
 
       expect(service.mealPlan.meals, [meal]);
-      expect(service.mealPlan.mealAt(tomorrow, MealType.dinner), meal);
+      expect(service.mealPlan.mealsAt(tomorrow, MealType.dinner), [meal]);
       expect(meal.isCooked, isFalse);
     });
 
@@ -79,14 +80,37 @@ void main() {
       );
     });
 
-    test('replaces the meal in a slot that is already filled', () {
+    test('accepts 20 servings and rejects 21 (boundary)', () {
+      final meal = service.planMeal(
+        date: today,
+        slot: MealType.dinner,
+        recipe: friedRice,
+        servings: 20,
+        today: today,
+      );
+      expect(meal.servings, 20);
+
+      expect(
+        () => service.planMeal(
+          date: today,
+          slot: MealType.dinner,
+          recipe: friedRice,
+          servings: 21,
+          today: today,
+        ),
+        throwsArgumentError,
+      );
+      expect(service.mealPlan.meals, [meal]);
+    });
+
+    test('keeps both meals when a slot is already filled', () {
       final omelette = Recipe(
         name: 'Omelette',
         mealType: MealType.dinner,
         servings: 1,
         ingredients: {egg: 2},
       );
-      service.planMeal(
+      final first = service.planMeal(
         date: today,
         slot: MealType.dinner,
         recipe: friedRice,
@@ -94,7 +118,7 @@ void main() {
         today: today,
       );
 
-      final replacement = service.planMeal(
+      final second = service.planMeal(
         date: today,
         slot: MealType.dinner,
         recipe: omelette,
@@ -102,8 +126,55 @@ void main() {
         today: today,
       );
 
-      expect(service.mealPlan.meals, [replacement]);
-      expect(service.mealPlan.mealAt(today, MealType.dinner)!.recipe, omelette);
+      expect(service.mealPlan.meals, [first, second]);
+      expect(service.mealPlan.mealsAt(today, MealType.dinner), [first, second]);
+    });
+  });
+
+  group('mealsForWeek', () {
+    PlannedMeal plan(DateTime date, MealType slot) => service.planMeal(
+          date: date,
+          slot: slot,
+          recipe: friedRice,
+          servings: 2,
+          today: today,
+        );
+
+    test('returns the week ordered by day, then slot, then planning order',
+        () {
+      // Planned out of order on purpose.
+      final day2Dinner = plan(DateTime(2026, 11, 21), MealType.dinner);
+      final day1Dinner = plan(DateTime(2026, 11, 20), MealType.dinner);
+      final day2Breakfast = plan(DateTime(2026, 11, 21), MealType.breakfast);
+      final day1Lunch = plan(DateTime(2026, 11, 20), MealType.lunch);
+      final day2Dinner2 = plan(DateTime(2026, 11, 21), MealType.dinner);
+
+      expect(service.mealsForWeek(today), [
+        day1Lunch,
+        day1Dinner,
+        day2Breakfast,
+        day2Dinner,
+        day2Dinner2,
+      ]);
+    });
+
+    test('includes the 7th day and leaves out the 8th (boundary)', () {
+      final lastDay = plan(DateTime(2026, 11, 26), MealType.dinner);
+      plan(DateTime(2026, 11, 27), MealType.breakfast);
+
+      expect(service.mealsForWeek(today), [lastDay]);
+    });
+
+    test('leaves out days before the week start', () {
+      plan(today, MealType.dinner);
+
+      expect(service.mealsForWeek(DateTime(2026, 11, 21)), isEmpty);
+    });
+
+    test('works across a month end', () {
+      final dec1 = plan(DateTime(2026, 12, 1), MealType.lunch);
+
+      expect(service.mealsForWeek(DateTime(2026, 11, 28)), [dec1]);
     });
   });
 
@@ -120,7 +191,7 @@ void main() {
       service.removeMeal(meal);
 
       expect(service.mealPlan.meals, isEmpty);
-      expect(service.mealPlan.mealAt(today, MealType.dinner), isNull);
+      expect(service.mealPlan.mealsAt(today, MealType.dinner), isEmpty);
     });
 
     test('rejects removing a meal that is not in the plan', () {
