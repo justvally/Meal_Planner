@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'model/pantry.dart';
-import 'model/unit.dart';
 import 'service/cooking_service.dart';
 import 'service/meal_plan_service.dart';
 import 'service/pantry_service.dart';
@@ -17,11 +16,6 @@ final RecipeService recipeService = RecipeService(mealPlanService.mealPlan);
 
 void main() {
   loadStarterRecipes(recipeService, pantryService);
-  pantryService.addBatch(
-    ingredient: findOrCreate(pantryService, 'Egg', Unit.pcs),
-    quantity: 12,
-    expiryDate: DateTime.now().add(const Duration(days: 7)),
-  );
   runApp(const MyApp());
 }
 
