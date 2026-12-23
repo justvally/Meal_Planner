@@ -17,6 +17,9 @@ void main() {
   setUp(() {
     service = MealPlanService();
     friedRice = Recipe(
+      id: 'r1',
+      isStarter: false,
+      steps: [],
       name: 'Fried rice',
       mealType: MealType.dinner,
       servings: 2,
@@ -37,7 +40,7 @@ void main() {
       );
 
       expect(service.mealPlan.meals, [meal]);
-      expect(service.mealPlan.mealsAt(tomorrow, MealType.dinner), [meal]);
+      expect(service.mealsAt(tomorrow, MealType.dinner), [meal]);
       expect(meal.isCooked, isFalse);
     });
 
@@ -105,6 +108,9 @@ void main() {
 
     test('keeps both meals when a slot is already filled', () {
       final omelette = Recipe(
+        id: 'r2',
+        isStarter: false,
+        steps: [],
         name: 'Omelette',
         mealType: MealType.dinner,
         servings: 1,
@@ -127,7 +133,7 @@ void main() {
       );
 
       expect(service.mealPlan.meals, [first, second]);
-      expect(service.mealPlan.mealsAt(today, MealType.dinner), [first, second]);
+      expect(service.mealsAt(today, MealType.dinner), [first, second]);
     });
   });
 
@@ -191,7 +197,7 @@ void main() {
       service.removeMeal(meal);
 
       expect(service.mealPlan.meals, isEmpty);
-      expect(service.mealPlan.mealsAt(today, MealType.dinner), isEmpty);
+      expect(service.mealsAt(today, MealType.dinner), isEmpty);
     });
 
     test('rejects removing a meal that is not in the plan', () {
