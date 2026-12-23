@@ -14,7 +14,7 @@ void main() {
   late RecipeService service;
 
   setUp(() {
-    service = RecipeService();
+    service = RecipeService(MealPlan());
   });
 
   Recipe addFriedRice({int servings = 2, MealType type = MealType.dinner}) {
@@ -149,6 +149,8 @@ void main() {
 
     test('rejects editing a starter recipe', () {
       final starter = Recipe(
+        id: 's1',
+        steps: [],
         isStarter: true,
         name: 'Boiled egg',
         mealType: MealType.breakfast,
@@ -173,9 +175,9 @@ void main() {
 
   group('deleteRecipe', () {
     test('deletes a recipe and removes its planned meals', () {
-      final mealPlan = MealPlan();
-      service = RecipeService(mealPlan: mealPlan);
-      final planService = MealPlanService(mealPlan: mealPlan);
+      final planService = MealPlanService();
+      final mealPlan = planService.mealPlan;
+      service = RecipeService(mealPlan);
       final today = DateTime(2026, 11, 20);
 
       final friedRice = addFriedRice();
@@ -215,6 +217,8 @@ void main() {
 
     test('rejects deleting a starter recipe', () {
       final starter = Recipe(
+        id: 's1',
+        steps: [],
         isStarter: true,
         name: 'Boiled egg',
         mealType: MealType.breakfast,
@@ -229,12 +233,38 @@ void main() {
 
     test('rejects deleting a recipe that is not in the list', () {
       final other = Recipe(
+        id: 'x1',
+        isStarter: false,
+        steps: [],
         name: 'Other',
         mealType: MealType.lunch,
         servings: 1,
         ingredients: {rice: 100},
       );
       expect(() => service.deleteRecipe(other), throwsArgumentError);
+    });
+  });
+
+  group('isUsedInPlan', () {
+    test('is true only while the recipe has a planned meal', () {
+      final planService = MealPlanService();
+      service = RecipeService(planService.mealPlan);
+      final today = DateTime(2026, 11, 20);
+      final friedRice = addFriedRice();
+
+      expect(service.isUsedInPlan(friedRice), isFalse);
+
+      final meal = planService.planMeal(
+        date: today,
+        slot: MealType.dinner,
+        recipe: friedRice,
+        servings: 2,
+        today: today,
+      );
+      expect(service.isUsedInPlan(friedRice), isTrue);
+
+      planService.removeMeal(meal);
+      expect(service.isUsedInPlan(friedRice), isFalse);
     });
   });
 
