@@ -29,6 +29,15 @@ class PantryService {
     return newIngredient;
   }
 
+  Ingredient? findIngredient(String name) {
+    for (Ingredient ingredient in pantry.ingredients) {
+      if (name.trim().toLowerCase() == ingredient.name.toLowerCase()) {
+        return ingredient;
+      }
+    }
+    return null;
+  }
+
   PantryBatch addBatch({
     required Ingredient ingredient,
     required double quantity,

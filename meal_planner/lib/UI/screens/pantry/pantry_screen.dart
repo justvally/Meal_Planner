@@ -64,11 +64,11 @@ class _PantryScreenState extends State<PantryScreen> {
       }
     }
 
-    Widget header = const Padding(
-      padding: EdgeInsets.only(bottom: 8),
+    Widget header = Padding(
+      padding: const EdgeInsets.only(bottom: 8),
       child: Text(
-        'Ingredients',
-        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primary),
+        'Ingredients (${cards.length})',
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primary),
       ),
     );
 

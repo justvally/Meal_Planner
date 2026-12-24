@@ -117,10 +117,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
     Map<Ingredient, double> ingredients = {};
 
     for (int i = 0; i < rowIngredients.length; i++) {
-      if (rowIngredients[i] != null && rowNameControllers[i].text != rowIngredients[i]!.name) {
-        rowIngredients[i] = null;
-      }
-
+      rowIngredients[i] = widget.pantryService.findIngredient(rowNameControllers[i].text);
       Ingredient? ingredient = rowIngredients[i];
       double? quantity = double.tryParse(rowControllers[i].text);
 
