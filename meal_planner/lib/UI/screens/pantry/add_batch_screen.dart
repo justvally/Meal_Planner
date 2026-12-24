@@ -108,9 +108,7 @@ class _AddBatchScreenState extends State<AddBatchScreen> {
   void save() {
     double? quantity = double.tryParse(quantityController.text);
 
-    if (ingredient != null && ingredientController.text != ingredient!.name) {
-      ingredient = null;
-    }
+    ingredient = widget.service.findIngredient(ingredientController.text);
 
     setState(() {
       ingredientError = ingredient == null ? 'Choose an ingredient' : null;
