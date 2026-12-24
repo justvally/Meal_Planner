@@ -65,7 +65,8 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void markAsCooked(Map<Ingredient, double> missing) {
+  void markAsCooked() {
+    Map<Ingredient, double> missing = widget.cookingService.missingNow(widget.meal, getToday());
     if (missing.isEmpty) {
       cook();
       return;
@@ -155,7 +156,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     }
 
     bool canCook = !isFuture && !meal.isCooked;
-    VoidCallback? onCook = canCook ? () => markAsCooked(missing) : null;
+    VoidCallback? onCook = canCook ? markAsCooked : null;
 
     return Scaffold(
       appBar: AppBar(title: Text(getTitle())),

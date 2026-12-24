@@ -56,6 +56,10 @@ class CookingService {
     return missing;
   }
 
+  Map<Ingredient, double> missingNow(PlannedMeal meal, DateTime today) {
+    return takeIngredients(copyPantry(), meal, today);
+  }
+
   PantryService copyPantry() {
     Pantry copy = Pantry();
     for (PantryBatch batch in pantryService.pantry.batches) {
